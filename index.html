@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>채널별 광고 유입 현황 · SMARTPICK</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', sans-serif; background: #f5f4f1; color: #1a1a1a; padding: 2rem; }
+  .container { max-width: 1000px; margin: 0 auto; }
+  .header { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 4px; }
+  .header-sub { font-size: 11px; color: #aaa; font-weight: 500; letter-spacing: 0.08em; }
+  .title { font-size: 20px; font-weight: 500; margin-bottom: 2rem; }
+  .cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 2rem; }
+  .card { background: #fff; border-radius: 12px; padding: 1.25rem; border: 0.5px solid rgba(0,0,0,0.08); border-top-width: 3px; }
+  .card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+  .card-label { font-size: 11px; color: #666; font-weight: 500; }
+  .card-type { font-size: 10px; color: #bbb; }
+  .card-main { display: flex; align-items: baseline; gap: 8px; margin-bottom: 4px; }
+  .card-value { font-size: 28px; font-weight: 500; }
+  .card-pct { font-size: 12px; color: #888; }
+  .card-desc { font-size: 11px; color: #bbb; margin-bottom: 10px; }
+  .card-delta { display: flex; align-items: center; gap: 4px; }
+  .card-delta .num { font-size: 12px; font-weight: 500; }
+  .card-delta .vs { font-size: 11px; color: #bbb; }
+  .up { color: #1D9E75; } .dn { color: #E24B4A; }
+  .charts-row { display: grid; grid-template-columns: 1.4fr 1fr; gap: 16px; margin-bottom: 2rem; }
+  .chart-card { background: #fff; border-radius: 12px; padding: 1.25rem; border: 0.5px solid rgba(0,0,0,0.08); }
+  .chart-title { font-size: 12px; font-weight: 500; color: #666; margin-bottom: 14px; }
+  .chart-subtitle { font-size: 11px; color: #bbb; margin-top: -10px; margin-bottom: 14px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 12px; }
+  .legend span { display: flex; align-items: center; gap: 4px; font-size: 11px; color: #999; }
+  .legend-dot { width: 8px; height: 8px; border-radius: 2px; flex-shrink: 0; }
+  .legend-dash { width: 16px; height: 2px; border-top: 2px dashed #444; display: inline-block; }
+  .chart-wrap { position: relative; width: 100%; height: 220px; }
+  .chart-wrap-sm { position: relative; width: 100%; height: 180px; }
+  .donut-legend { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 14px; }
+  .donut-item { display: flex; align-items: center; gap: 6px; font-size: 11px; }
+  .donut-item .name { color: #888; }
+  .donut-item .pct { margin-left: auto; font-weight: 500; }
+  .mix-card { background: #fff; border-radius: 12px; padding: 1.25rem; border: 0.5px solid rgba(0,0,0,0.08); margin-bottom: 1rem; }
+  .mix-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .mix-ch-title { font-size: 11px; color: #bbb; margin-bottom: 8px; }
+  .mix-rows { display: flex; flex-direction: column; gap: 5px; }
+  .mix-row { display: flex; align-items: center; gap: 8px; font-size: 11px; }
+  .mix-mo { width: 18px; color: #aaa; }
+  .mix-mo.cur { color: #1a1a1a; font-weight: 500; }
+  .mix-bar-bg { flex: 1; height: 6px; background: rgba(0,0,0,0.06); border-radius: 3px; overflow: hidden; }
+  .mix-bar-fill { height: 100%; border-radius: 3px; }
+  .mix-pct { min-width: 34px; text-align: right; color: #aaa; font-size: 11px; }
+  .mix-pct.cur { color: #1a1a1a; font-weight: 500; }
+  .table-card { background: #fff; border-radius: 12px; padding: 1.25rem; border: 0.5px solid rgba(0,0,0,0.08); margin-bottom: 1rem; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th { padding: 8px 12px; text-align: center; font-weight: 500; color: #888; background: #f8f8f6; border-bottom: 1px solid rgba(0,0,0,0.08); }
+  th:first-child { text-align: left; }
+  td { padding: 9px 12px; text-align: center; border-bottom: 0.5px solid rgba(0,0,0,0.06); color: #333; }
+  td:first-child { text-align: left; font-weight: 500; color: #555; }
+  tr.total-row td { font-weight: 500; background: #f8f8f6; color: #1a1a1a; border-top: 1px solid rgba(0,0,0,0.1); }
+  tr.ch-total td { color: #888; font-size: 11px; border-bottom: 1px solid rgba(0,0,0,0.1); }
+  .dot { display: inline-block; width: 7px; height: 7px; border-radius: 2px; margin-right: 5px; vertical-align: middle; }
+  .footer { font-size: 11px; color: #bbb; margin-top: 0.5rem; text-align: right; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <span class="header-sub">SMARTPICK</span>
+    <span style="font-size:11px;color:#aaa;">기준: 2026년 3월 24일 · 월별 첫 유입 집계</span>
+  </div>
+  <p class="title">채널별 광고 유입 현황</p>
+  <div class="cards">
+    <div class="card" style="border-top-color:#7F77DD;">
+      <div class="card-header"><span class="card-label">Sales</span><span class="card-type">ACNT</span></div>
+      <div class="card-main"><span class="card-value">610</span><span class="card-pct">47.9%</span></div>
+      <p class="card-desc">이달 유입 기업 수</p>
+      <div class="card-delta"><span class="num up">▲ +4.0%p</span><span class="vs">vs 2월</span></div>
+    </div>
+    <div class="card" style="border-top-color:#5DCAA5;">
+      <div class="card-header"><span class="card-label">CRM</span><span class="card-type">ACNT</span></div>
+      <div class="card-main"><span class="card-value">59</span><span class="card-pct">4.6%</span></div>
+      <p class="card-desc">이달 유입 기업 수</p>
+      <div class="card-delta"><span class="num dn">▼ −1.8%p</span><span class="vs">vs 2월</span></div>
+    </div>
+    <div class="card" style="border-top-color:#EF9F27;">
+      <div class="card-header"><span class="card-label">S&amp;C</span><span class="card-type">ACNT</span></div>
+      <div class="card-main"><span class="card-value">195</span><span class="card-pct">15.3%</span></div>
+      <p class="card-desc">이달 유입 기업 수</p>
+      <div class="card-delta"><span class="num up">▲ +4.6%p</span><span class="vs">vs 2월</span></div>
+    </div>
+    <div class="card" style="border-top-color:#B4B2A9;">
+      <div class="card-header"><span class="card-label">E-comm</span><span class="card-type">ACNT</span></div>
+      <div class="card-main"><span class="card-value">410</span><span class="card-pct">32.2%</span></div>
+      <p class="card-desc">이달 유입 기업 수</p>
+      <div class="card-delta"><span class="num dn">▼ −6.8%p</span><span class="vs">vs 2월</span></div>
+    </div>
+  </div>
+  <div class="charts-row">
+    <div class="chart-card">
+      <div class="chart-title">월별 채널 추이</div>
+      <div class="legend">
+        <span><span class="legend-dot" style="background:#7F77DD;"></span>Sales</span>
+        <span><span class="legend-dot" style="background:#5DCAA5;"></span>CRM</span>
+        <span><span class="legend-dot" style="background:#EF9F27;"></span>S&amp;C</span>
+        <span><span class="legend-dot" style="background:#B4B2A9;"></span>E-comm</span>
+        <span><span class="legend-dash"></span>&nbsp;전체</span>
+      </div>
+      <div class="chart-wrap"><canvas id="trendChart"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">3월 채널 구성</div>
+      <div class="chart-subtitle">총 1,274 ACNT</div>
+      <div class="chart-wrap-sm"><canvas id="donutChart"></canvas></div>
+      <div class="donut-legend">
+        <div class="donut-item"><span class="legend-dot" style="background:#7F77DD;"></span><span class="name">Sales</span><span class="pct">47.9%</span></div>
+        <div class="donut-item"><span class="legend-dot" style="background:#5DCAA5;"></span><span class="name">CRM</span><span class="pct">4.6%</span></div>
+        <div class="donut-item"><span class="legend-dot" style="background:#EF9F27;"></span><span class="name">S&amp;C</span><span class="pct">15.3%</span></div>
+        <div class="donut-item"><span class="legend-dot" style="background:#B4B2A9;"></span><span class="name">E-comm</span><span class="pct">32.2%</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="mix-card">
+    <div class="chart-title">채널 비중 변화 (Mix %)</div>
+    <div class="mix-grid">
+      <div><div class="mix-ch-title">Sales</div><div class="mix-rows">
+        <div class="mix-row"><span class="mix-mo">1월</span><div class="mix-bar-bg"><div class="mix-bar-fill" style="width:32.9%;background:rgba(127,119,221,0.35);"></div></div><span class="mix-pct">32.9%</span></div>
+        <div class="mix-row"><span class="mix-mo">2월</span><div class="mix-bar-bg"><div class="mix-bar-fill" style="width:43.9%;background:rgba(127,119,221,0.55);"></div></div><span class="mix-pct">43.9%</span></div>
+        <div class="mix-row"><span class="mix-mo cur">3월</span><div class="mix-bar-bg"><div class="mix-bar-fill" style="width:47.9%;background:#7F77DD;"></div></div><span class="mix-pct cur">47.9%</span></div>
+      </div></div>
+      <div><div class="mix-ch-title">CRM</div><div class="mix-rows">
+        <div class="mix-row"><span class="mix-mo">1월</span><div class="mix-bar-bg"><div class="mix-bar-fill" style="width:4.9%;background:rgba(93,202,165,0.35);"></div></div><span class="mix-pct">4.9%</span></div>
+        <div class="mix-row"><span class="mix-mo">2월</span><div class="mix-bar-bg"><div class="mix-bar-fill" style="width:6.4%;background:rgba(93,202,165,0.55);"></div></div><span class="mix-pct">6.4%</span></div>
+        <div class="mix-row"><span class="mix-mo cur">3월</span><div class="mix-bar-bg"><div class="mix-bar-fill" style="width:4.6%;background:#5DCAA5;"></div></div><span class="mix-pct cur">4.6%</span></div>
+      </div></div>
+      <div><div class="mix-ch-title">S&amp;C</div><div class="mix-rows">
+        <div class="mix-row"><span class="mix-mo">1월</span><div class="mix-bar-bg"><div class="mix-bar-fill" style="width:6.7%;background:rgba(239,159,39,0.35);"></div></div><span class="mix-pct">6.7%</span></div>
+        <div class="mix-row"><span class="mix-mo">2월</span><div class="mix-bar-bg"><div class="mix-bar-fill" style="width:10.7%;background:rgba(239,159,39,0.55);"></div></div><span class="mix-pct">10.7%</span></div>
+        <div class="mix-row"><span class="mix-mo cur">3월</span><div class="mix-bar-bg"><div class="mix-bar-fill" style="width:15.3%;background:#EF9F27;"></div></div><span class="mix-pct cur">15.3%</span></div>
+      </div></div>
+      <div><div class="mix-ch-title">E-comm</div><div class="mix-rows">
+        <div class="mix-row"><span class="mix-mo">1월</span><div class="mix-bar-bg"><div class="mix-bar-fill" style="width:55.6%;background:rgba(180,178,169,0.35);"></div></div><span class="mix-pct">55.6%</span></div>
+        <div class="mix-row"><span class="mix-mo">2월</span><div class="mix-bar-bg"><div class="mix-bar-fill" style="width:39.0%;background:rgba(180,178,169,0.55);"></div></div><span class="mix-pct">39.0%</span></div>
+        <div class="mix-row"><span class="mix-mo cur">3월</span><div class="mix-bar-bg"><div class="mix-bar-fill" style="width:32.2%;background:#B4B2A9;"></div></div><span class="mix-pct cur">32.2%</span></div>
+      </div></div>
+    </div>
+  </div>
+  <div class="table-card">
+    <div class="chart-title">월별 채널 기업수 요약</div>
+    <p style="font-size:11px;color:#bbb;margin-bottom:12px;">* 월별 합계 : 해당 월 Dup. 제거 / 채널·전체 합계 : 누계 Unique</p>
+    <table>
+      <thead><tr>
+        <th>구분</th>
+        <th><span class="dot" style="background:#7F77DD;"></span>Sales</th>
+        <th><span class="dot" style="background:#5DCAA5;"></span>CRM</th>
+        <th><span class="dot" style="background:#EF9F27;"></span>S&amp;C</th>
+        <th><span class="dot" style="background:#B4B2A9;"></span>E-comm</th>
+        <th>월 합계</th>
+      </tr></thead>
+      <tbody>
+        <tr><td>1월</td><td>296</td><td>44</td><td>60</td><td>501</td><td><strong>901</strong></td></tr>
+        <tr><td>2월</td><td>477</td><td>69</td><td>116</td><td>424</td><td><strong>1,086</strong></td></tr>
+        <tr><td>3월</td><td>610</td><td>59</td><td>195</td><td>410</td><td><strong>1,274</strong></td></tr>
+        <tr class="ch-total"><td>채널 합계 (누계 Unique)</td><td>1,160</td><td>167</td><td>340</td><td>1,150</td><td>—</td></tr>
+        <tr class="total-row"><td>전체 합계 (누계 Unique)</td><td colspan="4" style="text-align:center;color:#888;font-size:11px;">누계 Unique</td><td>2,618</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="footer">* 월별 합계 : Dup. 제거 (그룹번호 월별 첫 유입 기준) &nbsp;|&nbsp; 채널·전체 합계 : 누계 Unique</p>
+</div>
+<script>
+function dim(hex,a){const r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16);return `rgba(${r},${g},${b},${a})`;}
+function bc(hex){return[dim(hex,0.2),dim(hex,0.2),hex];}
+new Chart(document.getElementById('trendChart'),{
+  data:{labels:['1월','2월','3월'],datasets:[
+    {type:'bar',label:'Sales',data:[296,477,610],backgroundColor:bc('#7F77DD'),borderRadius:3,stack:'s',order:2},
+    {type:'bar',label:'CRM',data:[44,69,59],backgroundColor:bc('#5DCAA5'),borderRadius:3,stack:'s',order:2},
+    {type:'bar',label:'S&C',data:[60,116,195],backgroundColor:bc('#EF9F27'),borderRadius:3,stack:'s',order:2},
+    {type:'bar',label:'E-comm',data:[501,424,410],backgroundColor:bc('#B4B2A9'),borderRadius:3,stack:'s',order:2},
+    {type:'line',label:'전체',data:[901,1086,1274],borderColor:'#444441',backgroundColor:'transparent',borderWidth:2,borderDash:[5,4],pointRadius:5,pointBackgroundColor:'#444441',pointBorderColor:'#fff',pointBorderWidth:2,tension:0,order:1}
+  ]},
+  options:{responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},tooltip:{mode:'index',intersect:false,callbacks:{footer:items=>'합계: '+items.filter(i=>i.datasetIndex<4).reduce((a,b)=>a+b.parsed.y,0).toLocaleString()}}},
+    scales:{x:{grid:{display:false},ticks:{autoSkip:false}},y:{stacked:true,grid:{color:'rgba(0,0,0,0.05)'},ticks:{callback:v=>v.toLocaleString()},max:1600}}
+  }
+});
+new Chart(document.getElementById('donutChart'),{
+  type:'doughnut',
+  data:{labels:['Sales','CRM','S&C','E-comm'],datasets:[{data:[610,59,195,410],backgroundColor:['#7F77DD','#5DCAA5','#EF9F27','#B4B2A9'],borderWidth:0}]},
+  options:{responsive:true,maintainAspectRatio:false,cutout:'68%',
+    plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>{const t=ctx.dataset.data.reduce((a,b)=>a+b,0);return ` ${ctx.label}: ${ctx.parsed} (${(ctx.parsed/t*100).toFixed(1)}%)`;}}}}}
+});
+</script>
+</body>
+</html>
